@@ -24,6 +24,7 @@ from src.data.preprocessing import (
     filter_medals,
     get_data,
 )
+from src.ml.ui import build_ml_tab
 
 CSS = """
 .gradio-container { max-width: 1440px !important; margin: 0 auto !important; }
@@ -265,6 +266,12 @@ def build_app() -> gr.Blocks:
                     max_height=320,
                 )
 
+            # ==============================================================
+            # TAB 5 — ML / AI Medal Predictor (Part B)
+            # ==============================================================
+            with gr.Tab("ML / AI — Medal Predictor"):
+                build_ml_tab(data)
+
         gr.HTML(FOOTER_HTML)
 
         # ------------------------------------------------------------------
@@ -398,4 +405,14 @@ def build_app() -> gr.Blocks:
 
 
 if __name__ == "__main__":
-    build_app().launch(server_name="127.0.0.1", server_port=7860, show_error=True)
+    import os
+
+    server_name = os.getenv("GRADIO_SERVER_NAME", "127.0.0.1")
+    server_port = int(os.getenv("PORT", os.getenv("GRADIO_SERVER_PORT", "7860")))
+    share = os.getenv("GRADIO_SHARE", "false").lower() in {"1", "true", "yes"}
+    build_app().launch(
+        server_name=server_name,
+        server_port=server_port,
+        share=share,
+        show_error=True,
+    )

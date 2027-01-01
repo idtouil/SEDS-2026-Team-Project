@@ -29,3 +29,7 @@ Thumbs.db
 # Temporary files
 *.log
 tmp/
+
+# W&B local runs and runtime inference logs (keep trained model files tracked)
+wandb/
+models/inference_log.jsonl
