@@ -1,0 +1,207 @@
+code,country_long,continent,iso3
+AFG,Afghanistan,Asia,AFG
+AIN,AIN,Not applicable,
+ALB,Albania,Europe,ALB
+ALG,Algeria,Africa,DZA
+AND,Andorra,Europe,AND
+ANG,Angola,Africa,AGO
+ANT,Antigua and Barbuda,America,ATG
+ARG,Argentina,America,ARG
+ARM,Armenia,Asia,ARM
+ARU,Aruba,America,ABW
+ASA,American Samoa,Oceania,ASM
+AUS,Australia,Oceania,AUS
+AUT,Austria,Europe,AUT
+AZE,Azerbaijan,Asia,AZE
+BAH,Bahamas,America,BHS
+BAN,Bangladesh,Asia,BGD
+BAR,Barbados,America,BRB
+BDI,Burundi,Africa,BDI
+BEL,Belgium,Europe,BEL
+BEN,Benin,Africa,BEN
+BER,Bermuda,America,BMU
+BHU,Bhutan,Asia,BTN
+BIH,Bosnia and Herzegovina,Europe,BIH
+BIZ,Belize,America,BLZ
+BOL,Bolivia,America,BOL
+BOT,Botswana,Africa,BWA
+BRA,Brazil,America,BRA
+BRN,Bahrain,Asia,BHR
+BRU,Brunei Darussalam,Asia,BRN
+BUL,Bulgaria,Europe,BGR
+BUR,Burkina Faso,Africa,BFA
+CAF,Central African Republic,Africa,CAF
+CAM,Cambodia,Asia,KHM
+CAN,Canada,America,CAN
+CAY,Cayman Islands,America,CYM
+CGO,Congo,Africa,COG
+CHA,Chad,Africa,TCD
+CHI,Chile,America,CHL
+CHN,People's Republic of China,Asia,CHN
+CIV,Côte d'Ivoire,Africa,CIV
+CMR,Cameroon,Africa,CMR
+COD,Democratic Republic of the Congo,Africa,COD
+COK,Cook Islands,Oceania,COK
+COL,Colombia,America,COL
+COM,Comoros,Africa,COM
+CPV,Cabo Verde,Africa,CPV
+CRC,Costa Rica,America,CRI
+CRO,Croatia,Europe,HRV
+CUB,Cuba,America,CUB
+CYP,Cyprus,Asia,CYP
+CZE,Czechia,Europe,CZE
+DEN,Denmark,Europe,DNK
+DJI,Djibouti,Africa,DJI
+DMA,Dominica,America,DMA
+DOM,Dominican Republic,America,DOM
+ECU,Ecuador,America,ECU
+EGY,Egypt,Africa,EGY
+EOR,Refugee Olympic Team,Not applicable,
+ERI,Eritrea,Africa,ERI
+ESA,El Salvador,America,SLV
+ESP,Spain,Europe,ESP
+EST,Estonia,Europe,EST
+ETH,Ethiopia,Africa,ETH
+FIJ,Fiji,Oceania,FJI
+FIN,Finland,Europe,FIN
+FRA,France,Europe,FRA
+FSM,Federated States of Micronesia,Oceania,FSM
+GAB,Gabon,Africa,GAB
+GAM,Gambia,Africa,GMB
+GBR,Great Britain,Europe,GBR
+GBS,Guinea-Bissau,Africa,GNB
+GEO,Georgia,Asia,GEO
+GEQ,Equatorial Guinea,Africa,GNQ
+GER,Germany,Europe,DEU
+GHA,Ghana,Africa,GHA
+GRE,Greece,Europe,GRC
+GRN,Grenada,America,GRD
+GUA,Guatemala,America,GTM
+GUI,Guinea,Africa,GIN
+GUM,Guam,Oceania,GUM
+GUY,Guyana,America,GUY
+HAI,Haiti,America,HTI
+HKG,"Hong Kong, China",Asia,HKG
+HON,Honduras,America,HND
+HUN,Hungary,Europe,HUN
+INA,Indonesia,Asia,IDN
+IND,India,Asia,IND
+IRI,Islamic Republic of Iran,Asia,IRN
+IRL,Ireland,Europe,IRL
+IRQ,Iraq,Asia,IRQ
+ISL,Iceland,Europe,ISL
+ISR,Israel,Asia,ISR
+ISV,"Virgin Islands, US",America,VIR
+ITA,Italy,Europe,ITA
+IVB,"Virgin Islands, British",America,VGB
+JAM,Jamaica,America,JAM
+JOR,Jordan,Asia,JOR
+JPN,Japan,Asia,JPN
+KAZ,Kazakhstan,Asia,KAZ
+KEN,Kenya,Africa,KEN
+KGZ,Kyrgyzstan,Asia,KGZ
+KIR,Kiribati,Oceania,KIR
+KOR,Republic of Korea,Asia,KOR
+KOS,Kosovo,Europe,XKX
+KSA,Saudi Arabia,Asia,SAU
+KUW,Kuwait,Asia,KWT
+LAO,Lao People's Democratic Republic,Asia,LAO
+LAT,Latvia,Europe,LVA
+LBA,Libya,Africa,LBY
+LBN,Lebanon,Asia,LBN
+LBR,Liberia,Africa,LBR
+LCA,Saint Lucia,America,LCA
+LES,Lesotho,Africa,LSO
+LIE,Liechtenstein,Europe,LIE
+LTU,Lithuania,Europe,LTU
+LUX,Luxembourg,Europe,LUX
+MAD,Madagascar,Africa,MDG
+MAR,Morocco,Africa,MAR
+MAS,Malaysia,Asia,MYS
+MAW,Malawi,Africa,MWI
+MDA,Republic of Moldova,Europe,MDA
+MDV,Maldives,Asia,MDV
+MEX,Mexico,America,MEX
+MGL,Mongolia,Asia,MNG
+MHL,Marshall Islands,Oceania,MHL
+MKD,North Macedonia,Europe,MKD
+MLI,Mali,Africa,MLI
+MLT,Malta,Europe,MLT
+MNE,Montenegro,Europe,MNE
+MON,Monaco,Europe,MCO
+MOZ,Mozambique,Africa,MOZ
+MRI,Mauritius,Africa,MUS
+MTN,Mauritania,Africa,MRT
+MYA,Myanmar,Asia,MMR
+NAM,Namibia,Africa,NAM
+NCA,Nicaragua,America,NIC
+NED,Netherlands,Europe,NLD
+NEP,Nepal,Asia,NPL
+NGR,Nigeria,Africa,NGA
+NIG,Niger,Africa,NER
+NOR,Norway,Europe,NOR
+NRU,Nauru,Oceania,NRU
+NZL,New Zealand,Oceania,NZL
+OMA,Oman,Asia,OMN
+PAK,Pakistan,Asia,PAK
+PAN,Panama,America,PAN
+PAR,Paraguay,America,PRY
+PER,Peru,America,PER
+PHI,Philippines,Asia,PHL
+PLE,Palestine,Asia,PSE
+PLW,Palau,Oceania,PLW
+PNG,Papua New Guinea,Oceania,PNG
+POL,Poland,Europe,POL
+POR,Portugal,Europe,PRT
+PRK,Democratic People's Republic of Korea,Asia,PRK
+PUR,Puerto Rico,America,PRI
+QAT,Qatar,Asia,QAT
+ROU,Romania,Europe,ROU
+RSA,South Africa,Africa,ZAF
+RWA,Rwanda,Africa,RWA
+SAM,Samoa,Oceania,WSM
+SEN,Senegal,Africa,SEN
+SEY,Seychelles,Africa,SYC
+SGP,Singapore,Asia,SGP
+SKN,Saint Kitts and Nevis,America,KNA
+SLE,Sierra Leone,Africa,SLE
+SLO,Slovenia,Europe,SVN
+SMR,San Marino,Europe,SMR
+SOL,Solomon Islands,Oceania,SLB
+SOM,Somalia,Africa,SOM
+SRB,Serbia,Europe,SRB
+SRI,Sri Lanka,Asia,LKA
+SSD,South Sudan,Africa,SSD
+STP,Sao Tome and Principe,Africa,STP
+SUD,Sudan,Africa,SDN
+SUI,Switzerland,Europe,CHE
+SUR,Suriname,America,SUR
+SVK,Slovakia,Europe,SVK
+SWE,Sweden,Europe,SWE
+SWZ,Eswatini,Africa,SWZ
+SYR,Syrian Arab Republic,Asia,SYR
+TAN,United Republic of Tanzania,Africa,TZA
+TGA,Tonga,Oceania,TON
+THA,Thailand,Asia,THA
+TJK,Tajikistan,Asia,TJK
+TKM,Turkmenistan,Asia,TKM
+TLS,Democratic Republic of Timor-Leste,Asia,TLS
+TOG,Togo,Africa,TGO
+TPE,Chinese Taipei,Asia,TWN
+TTO,Trinidad and Tobago,America,TTO
+TUN,Tunisia,Africa,TUN
+TUR,Türkiye,Asia,TUR
+TUV,Tuvalu,Oceania,TUV
+UAE,United Arab Emirates,Asia,ARE
+UGA,Uganda,Africa,UGA
+UKR,Ukraine,Europe,UKR
+URU,Uruguay,America,URY
+USA,United States of America,America,USA
+UZB,Uzbekistan,Asia,UZB
+VAN,Vanuatu,Oceania,VUT
+VEN,Venezuela,America,VEN
+VIE,Vietnam,Asia,VNM
+VIN,St Vincent and the Grenadines,America,VCT
+YEM,Yemen,Asia,YEM
+ZAM,Zambia,Africa,ZMB
+ZIM,Zimbabwe,Africa,ZWE

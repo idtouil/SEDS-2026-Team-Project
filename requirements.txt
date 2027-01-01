@@ -1,0 +1,6 @@
+# Part A — Paris 2024 analytical dashboard (pinned versions tested together)
+pandas==2.3.3
+numpy==2.6.0
+gradio==5.50.0
+plotly==7.3.0
+pytest==9.2.0
