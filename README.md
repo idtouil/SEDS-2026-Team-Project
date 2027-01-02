@@ -1,3 +1,14 @@
+---
+title: Paris 2024 Olympics Dashboard & ML Predictor
+emoji: 🏅
+colorFrom: blue
+colorTo: indigo
+sdk: gradio
+sdk_version: 5.50.0
+app_file: app.py
+python_version: "3.13"
+---
+
 # Paris 2024 Olympic Summer Games — Analytics Dashboard & ML Medal Predictor
 
 Gradio application that explores the Paris 2024 Olympic Summer Games dataset
@@ -21,13 +32,14 @@ The project has two parts in one app:
 |---|---|
 | GitHub repository | <https://github.com/idtouil/SEDS-2026-Team-Project> |
 | W&B project | <https://wandb.ai/aymenmedelci-cole-sup-rieure-en-informatique-sidi-bel-abbes/paris-2024-olympics-ml> |
-| Live Gradio app | Deployed from this repository — see **Deployment** below |
+| Live Gradio app | Hugging Face Space `YOUR_HF_USERNAME/YOUR_SPACE_NAME` — see **Deployment** below |
 | Video demo | Walkthrough of the analytics tabs, the ML tab and the W&B dashboard |
 
 ## Project structure
 
 ```
-project/
+SEDS-2026-Team-Project/
+├── .github/workflows/sync-to-hub.yml # mirrors main to the Hugging Face Space
 ├── SEDS_2026_Team_Project.ipynb      # professor's original specification (unchanged)
 ├── app.py                            # Gradio interface + callbacks (5 tabs)
 ├── requirements.txt                  # pinned dependencies
@@ -412,33 +424,57 @@ Step-by-step for each teammate after cloning the repo:
    If you skip step 3/4, the app still works and logs locally to
    `models/inference_log.jsonl`.
 
-### Deployment (public Gradio app)
+### Deployment (Hugging Face Spaces)
 
-`app.py` reads these optional environment variables:
+The public app runs as a **Hugging Face Space** (Gradio SDK). The Space uses
+**Option A**: the trained model and metadata are committed to the repository.
+
+- `models/best_model.joblib` (~24 MB) contains the fitted pipeline, the
+  isotonic calibrator and the metadata bundle. `models/model_metadata.json`
+  holds the metrics, baseline and drift reference.
+- The Space loads the model from `models/` with `joblib`. It does not need
+  W&B or any API key to start or to make predictions. W&B stays as experiment
+  tracking and optional live monitoring.
+- All paths are relative to the project root (`src/config.py`), so the app
+  runs from any folder or host.
+- `README.md` starts with the Hugging Face Space metadata (`sdk: gradio`,
+  `app_file: app.py`, `python_version: "3.13"`, `sdk_version: 5.50.0`).
+- On Spaces, `SPACE_ID` is set automatically, so `app.py` listens on
+  `0.0.0.0:7860`. Locally it still listens on `127.0.0.1:7860`.
+- GitHub accepts files up to 100 MB, so the 24 MB model file is stored
+  directly in git. The sync action uploads it to the Space with the `hf` CLI.
+
+The GitHub Actions workflow `.github/workflows/sync-to-hub.yml` mirrors
+`main` to the Space on each push using the official `huggingface/hub-sync`
+action. To enable it:
+
+1. Create a public Space with the **Gradio** SDK on Hugging Face (for example
+   `paris-2024-olympics`).
+2. Replace `YOUR_HF_USERNAME/YOUR_SPACE_NAME` in
+   `.github/workflows/sync-to-hub.yml` and in the deliverables table above.
+3. Create a Hugging Face access token with **write** access to the Space
+   (*Settings → Access Tokens*).
+4. Add the token as a GitHub repository secret named `HF_TOKEN`
+   (*Settings → Secrets and variables → Actions*).
+5. Push to `main`, or run **Actions → Sync to Hugging Face Spaces → Run
+   workflow**.
+6. Optional: add these secrets in the Space (*Settings → Variables and
+   secrets*) to send live inference monitoring to the shared W&B project:
+   `WANDB_API_KEY`, `WANDB_ENTITY`, `WANDB_PROJECT` and
+   `WANDB_MODE=online`. Without them the app still works and logs locally.
+
+`app.py` reads these optional environment variables for any host:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `GRADIO_SERVER_NAME` | `127.0.0.1` | Use `0.0.0.0` on cloud hosts |
-| `PORT` / `GRADIO_SERVER_PORT` | `7860` | Listening port (set automatically by most hosts) |
+| `GRADIO_SERVER_NAME` | `0.0.0.0` when `SPACE_ID` is set, else `127.0.0.1` | Listening address |
+| `PORT` / `GRADIO_SERVER_PORT` | `7860` | Listening port |
 | `GRADIO_SHARE` | `false` | Set `true` for a temporary `*.gradio.live` link |
 | `WANDB_API_KEY` | *(unset)* | Secret key for live W&B cloud logging |
 | `WANDB_ENTITY` | *(unset)* | Shared team entity name |
 | `WANDB_PROJECT` | `paris-2024-olympics-ml` | Shared W&B project name |
 | `WANDB_MODE` | `offline` (or `online` if key set) | `online`, `offline`, or `disabled` |
 
-The repository already contains the raw data (`data/raw/`, ~15 MB) and the
-trained model (`models/best_model.joblib`, ~24 MB), so a host only needs
-Python and `requirements.txt`.
-
-On **Render** (free Web Service):
-- **Build command:** `pip install -r requirements.txt`
-- **Start command:** `python app.py`
-- Set `GRADIO_SERVER_NAME=0.0.0.0` and the W&B environment variables above.
-- Add `WANDB_API_KEY` as a secret environment variable so live monitoring
-  reaches the shared W&B project.
-
-On **Hugging Face Spaces** (Gradio SDK):
-- Add the repository files (or push the repo to the Space).
-- Set `app_file: app.py` in `README.md` metadata or use the Gradio SDK default.
-- Add W&B secrets (`WANDB_API_KEY`, `WANDB_ENTITY`, `WANDB_PROJECT`,
-  `WANDB_MODE=online`) in *Settings → Variables and secrets*.
+As an alternative host, a Render Web Service works with build command
+`pip install -r requirements.txt`, start command `python app.py`, and
+`GRADIO_SERVER_NAME=0.0.0.0`.

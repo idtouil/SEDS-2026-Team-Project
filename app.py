@@ -367,7 +367,9 @@ def build_app() -> gr.Blocks:
 
 
 if __name__ == "__main__":
-    server_name = os.getenv("GRADIO_SERVER_NAME", "127.0.0.1")
+    # Hugging Face Spaces sets SPACE_ID; the app must listen on 0.0.0.0 there.
+    default_host = "0.0.0.0" if os.getenv("SPACE_ID") else "127.0.0.1"
+    server_name = os.getenv("GRADIO_SERVER_NAME", default_host)
     server_port = int(os.getenv("PORT", os.getenv("GRADIO_SERVER_PORT", "7860")))
     share = os.getenv("GRADIO_SHARE", "false").lower() in {"1", "true", "yes"}
     build_app().launch(
