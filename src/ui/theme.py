@@ -76,6 +76,18 @@ CSS = """
 .filter-hint { font-size: 12.5px; color: #6B7280; }
 .filter-bar { align-items: flex-end; }
 
+/* Responsive layout: keep tabs visible and charts inside the screen */
+.tab-wrapper .tab-container button { font-size: 13px; padding: 0 10px; }
+.gradio-container .block, .gradio-container .form { min-width: 0; }
+.js-plotly-plot, .plot-container, .svg-container { max-width: 100% !important; }
+@media (max-width: 640px) {
+  .hero { padding: 16px 18px; }
+  .hero h1 { font-size: 22px; }
+  .kpi-row { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .profile-card { flex-direction: column; }
+  .tab-wrapper .tab-container button { font-size: 12px; padding: 0 7px; }
+}
+
 /* ML / AI tab */
 .panel-card { background: #ffffff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 14px; }
 .section-title { font-size: 14px; font-weight: 800; color: #0B1F3A; }
@@ -118,6 +130,31 @@ def section_header_html(title: str, subtitle: str = "") -> str:
     """Return a compact section title with an optional short caption."""
     sub = f"<p>{html.escape(subtitle)}</p>" if subtitle else ""
     return f'<div class="section-head"><h2>{html.escape(title)}</h2>{sub}</div>'
+
+
+RESIZE_JS = """
+() => {
+  const resizePlots = () => {
+    if (!window.Plotly) return;
+    document.querySelectorAll('.js-plotly-plot').forEach((el) => {
+      if (el.clientWidth > 0) {
+        try { window.Plotly.Plots.resize(el); } catch (err) {}
+      }
+    });
+  };
+  const schedule = () => {
+    requestAnimationFrame(() => {
+      setTimeout(resizePlots, 60);
+      setTimeout(resizePlots, 250);
+    });
+  };
+  window.addEventListener('resize', schedule);
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('[role="tab"]')) schedule();
+  }, true);
+  [100, 400, 900].forEach((t) => setTimeout(resizePlots, t));
+}
+"""
 
 
 def build_theme() -> gr.Theme:

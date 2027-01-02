@@ -167,7 +167,7 @@ def build_ml_tab(data: dict[str, pd.DataFrame]) -> None:
     latest_pred_id = gr.State(value=None)
 
     with gr.Row(equal_height=False):
-        with gr.Column(scale=1, min_width=320, elem_classes="panel-card"):
+        with gr.Column(scale=1, min_width=240, elem_classes="panel-card"):
             gr.HTML('<div class="section-title" style="margin-bottom:8px;">Athlete &amp; Delegation Inputs</div>')
             noc_input = gr.Dropdown(
                 choices=noc_choices,
@@ -201,7 +201,7 @@ def build_ml_tab(data: dict[str, pd.DataFrame]) -> None:
             has_coach_cb = gr.Checkbox(value=True, label="Coach listed")
             predict_btn = gr.Button("Predict Medal Probability", variant="primary", size="lg")
 
-        with gr.Column(scale=2, min_width=420):
+        with gr.Column(scale=2, min_width=240):
             result_html = gr.HTML(
                 '<div class="profile-empty">Set the athlete details on the left and click <b>Predict Medal Probability</b> to see the score and explanation.</div>'
             )
@@ -215,15 +215,15 @@ def build_ml_tab(data: dict[str, pd.DataFrame]) -> None:
                         value="Accurate / Helpful",
                         label="Rate this prediction",
                         scale=2,
-                        min_width=240,
+                        min_width=170,
                     )
                     feedback_comment = gr.Textbox(
                         placeholder="Optional comment for monitoring...",
                         label="Notes",
                         scale=2,
-                        min_width=200,
+                        min_width=160,
                     )
-                    feedback_btn = gr.Button("Send Feedback", variant="secondary", scale=1, min_width=140)
+                    feedback_btn = gr.Button("Send Feedback", variant="secondary", scale=1, min_width=120)
                 feedback_status = gr.HTML("")
 
     with gr.Accordion("Model Comparison (5-Fold CV & Hold-Out Test)", open=False):

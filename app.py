@@ -29,6 +29,7 @@ from src.ui.theme import (
     CSS,
     FOOTER_HTML,
     HEADER_HTML,
+    RESIZE_JS,
     build_theme,
 )
 
@@ -83,7 +84,7 @@ def build_app() -> gr.Blocks:
 
     theme = build_theme()
 
-    with gr.Blocks(title="Paris 2024 — Olympic Analytics & ML Dashboard", theme=theme, css=CSS) as demo:
+    with gr.Blocks(title="Paris 2024 — Olympic Analytics & ML Dashboard", theme=theme, css=CSS, js=RESIZE_JS) as demo:
         gr.HTML(HEADER_HTML)
 
         # ------------------------------------------------------------------
@@ -106,7 +107,7 @@ def build_app() -> gr.Blocks:
                     info="Leave empty for all countries",
                     filterable=True,
                     scale=4,
-                    min_width=220,
+                    min_width=170,
                 )
                 sport_filter = gr.Dropdown(
                     choices=sport_choices,
@@ -116,48 +117,48 @@ def build_app() -> gr.Blocks:
                     info="Leave empty for all sports",
                     filterable=True,
                     scale=4,
-                    min_width=220,
+                    min_width=170,
                 )
                 medal_filter = gr.CheckboxGroup(
                     choices=MEDAL_TYPES,
                     value=MEDAL_TYPES,
                     label="Medal type",
                     scale=3,
-                    min_width=200,
+                    min_width=170,
                 )
-                reset_btn = gr.Button("Clear filters", variant="secondary", scale=1, min_width=130)
+                reset_btn = gr.Button("Clear filters", variant="secondary", scale=1, min_width=120)
         filters = [noc_filter, sport_filter, medal_filter]
 
         with gr.Tabs():
             # ==============================================================
             # TAB 1 — Overview & KPIs
             # ==============================================================
-            with gr.Tab("Overview & KPIs"):
+            with gr.Tab("Overview"):
                 kpi_html = gr.HTML(overview.kpi_cards_html(overview.compute_kpis(data)))
                 with gr.Row(equal_height=False):
-                    with gr.Column(scale=1, min_width=320):
+                    with gr.Column(scale=1, min_width=240):
                         donut_plot = gr.Plot(overview.donut_figure(data["medals"]), show_label=False)
-                    with gr.Column(scale=2, min_width=420):
+                    with gr.Column(scale=2, min_width=240):
                         top10_plot = gr.Plot(overview.top_standings_figure(data["medals"]), show_label=False)
 
             # ==============================================================
             # TAB 2 — Global & Continental Analysis
             # ==============================================================
-            with gr.Tab("Global & Continental Analysis"):
+            with gr.Tab("Global"):
                 choropleth_plot = gr.Plot(geography.choropleth_figure(data["medals"]), show_label=False)
                 map_note = gr.HTML(unmapped_note(data["medals"]))
                 with gr.Row(equal_height=False):
-                    with gr.Column(scale=1, min_width=360):
+                    with gr.Column(scale=1, min_width=240):
                         sunburst_plot = gr.Plot(geography.sunburst_figure(data["medals"]), show_label=False)
-                    with gr.Column(scale=1, min_width=360):
+                    with gr.Column(scale=1, min_width=240):
                         continent_plot = gr.Plot(geography.continent_grouped_figure(data["medals"]), show_label=False)
 
                 with gr.Row():
                     compare_a = gr.Dropdown(
-                        choices=medal_country_choices, value="FRA", label="Country A", filterable=True, scale=1, min_width=200
+                        choices=medal_country_choices, value="FRA", label="Country A", filterable=True, scale=1, min_width=160
                     )
                     compare_b = gr.Dropdown(
-                        choices=medal_country_choices, value="USA", label="Country B", filterable=True, scale=1, min_width=200
+                        choices=medal_country_choices, value="USA", label="Country B", filterable=True, scale=1, min_width=160
                     )
                 compare_plot = gr.Plot(geography.compare_countries_figure(data["medals"], "FRA", "USA"), show_label=False)
 
@@ -173,7 +174,7 @@ def build_app() -> gr.Blocks:
             # ==============================================================
             # TAB 3 — Athlete Performance & Profile Cards
             # ==============================================================
-            with gr.Tab("Athlete Performance & Profiles"):
+            with gr.Tab("Athletes"):
                 athlete_dd = gr.Dropdown(
                     choices=athletes_analytics.athlete_choices(data["athletes"]),
                     value=default_athlete_id,
@@ -188,16 +189,16 @@ def build_app() -> gr.Blocks:
                 )
 
                 with gr.Row(equal_height=False):
-                    with gr.Column(scale=1, min_width=340):
+                    with gr.Column(scale=1, min_width=240):
                         age_plot = gr.Plot(athletes_analytics.age_distribution_figure(data["athletes"]), show_label=False)
-                    with gr.Column(scale=1, min_width=320):
+                    with gr.Column(scale=1, min_width=240):
                         gender_plot = gr.Plot(athletes_analytics.gender_distribution_figure(data["athletes"]), show_label=False)
                 gender_sport_plot = gr.Plot(athletes_analytics.gender_by_sport_figure(data["athletes"]), show_label=False)
 
             # ==============================================================
             # TAB 4 — Competition Arena & Schedule
             # ==============================================================
-            with gr.Tab("Competition Arena & Schedule"):
+            with gr.Tab("Schedule"):
                 with gr.Row(elem_classes="filter-bar"):
                     timeline_dd = gr.Dropdown(
                         choices=discipline_choices,
@@ -205,13 +206,13 @@ def build_app() -> gr.Blocks:
                         label="Discipline",
                         filterable=True,
                         scale=2,
-                        min_width=240,
+                        min_width=170,
                     )
                     tahiti_cb = gr.Checkbox(
                         value=False,
                         label="Show Teahupo'o (Tahiti) on the venue map",
                         scale=1,
-                        min_width=220,
+                        min_width=170,
                     )
                 gantt_plot = gr.Plot(schedule_analytics.gantt_figure(data["schedules"], default_discipline), show_label=False)
                 gr.HTML(
@@ -236,7 +237,7 @@ def build_app() -> gr.Blocks:
             # ==============================================================
             # TAB 5 — ML / AI Medal Predictor (Part B)
             # ==============================================================
-            with gr.Tab("ML / AI — Medal Predictor"):
+            with gr.Tab("ML"):
                 build_ml_tab(data)
 
         gr.HTML(FOOTER_HTML)
