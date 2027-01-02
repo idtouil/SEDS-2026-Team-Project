@@ -1,11 +1,10 @@
-# Part A — Paris 2024 analytical dashboard (pinned versions tested together)
+# Paris 2024 analytics dashboard + ML (pinned versions tested together)
 pandas==2.3.3
 numpy==2.6.0
 gradio==5.50.0
 plotly==7.3.0
 pytest==9.2.0
-
-# Part B — Machine learning & W&B MLOps
 scikit-learn==1.10.0
 joblib==1.6.0
 wandb==0.32.0
+pyyaml==6.0.5

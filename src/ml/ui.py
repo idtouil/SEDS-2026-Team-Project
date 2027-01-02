@@ -40,7 +40,7 @@ def _prediction_card_html(result: dict) -> str:
     <div class="pred-card">
       <div class="pred-top">
         <div>
-          <div class="pf-label">Estimated Medal Probability</div>
+          <div class="pf-label">Calibrated Medal Probability</div>
           <div class="pred-prob">{prob_pct:.1f}%</div>
         </div>
         <div class="{badge_cls}">
@@ -81,6 +81,9 @@ def _prediction_card_html(result: dict) -> str:
 
 
 def _monitoring_summary_html(summary: dict) -> str:
+    drift_status = html.escape(str(summary.get("drift_status", "No reference")))
+    drift_psi = float(summary.get("drift_psi", 0.0))
+    drift_samples = int(summary.get("drift_samples", 0))
     return f"""
     <div class="note-box">
       <b>W&amp;B Status:</b> {html.escape(summary['wandb_status'])}<br/>
@@ -88,7 +91,8 @@ def _monitoring_summary_html(summary: dict) -> str:
       <b>Avg probability:</b> {summary['avg_probability']*100:.1f}% &nbsp;·&nbsp;
       <b>Avg latency:</b> {summary['avg_latency_ms']:.1f} ms &nbsp;·&nbsp;
       <b>Positive rate:</b> {summary['positive_rate']*100:.1f}% &nbsp;·&nbsp;
-      <b>Feedback entries:</b> {summary['feedback_count']}
+      <b>Feedback entries:</b> {summary['feedback_count']}<br/>
+      <b>Prediction drift:</b> {drift_status} (PSI {drift_psi:.3f}, {drift_samples} live predictions)
     </div>
     """
 
@@ -101,7 +105,7 @@ def _model_info_html(metadata: dict) -> str:
         '<div class="kpi-card kpi-blue">'
         '<div class="kpi-label">Active Model</div>'
         f'<div class="kpi-value" style="font-size:18px;margin-top:8px;">{html.escape(str(metadata.get("model_name")))}</div>'
-        f'<div class="kpi-sub">{html.escape(str(metadata.get("model_family")))} · W&amp;B: {html.escape(str(metadata.get("wandb_mode", "offline")))}</div>'
+        f'<div class="kpi-sub">{html.escape(str(metadata.get("model_family")))} · {"calibrated" if metadata.get("calibrated") else "raw scores"} · W&amp;B: {html.escape(str(metadata.get("wandb_mode", "offline")))}</div>'
         "</div>"
         '<div class="kpi-card kpi-green">'
         '<div class="kpi-label">Test ROC-AUC</div>'
@@ -127,9 +131,7 @@ def build_ml_tab(data: dict[str, pd.DataFrame]) -> None:
     if not model_available():
         gr.HTML(
             '<div class="profile-empty">'
-            "No trained model found yet. Run "
-            "<code>.venv\\Scripts\\python.exe -m src.ml.train</code> "
-            "to train the classifier and enable this tab."
+            "No trained model found yet. Train the model first (see README)."
             "</div>"
         )
         return
@@ -157,7 +159,7 @@ def build_ml_tab(data: dict[str, pd.DataFrame]) -> None:
     gr.HTML(
         section_header_html(
             "Medal Probability Predictor (ML / AI)",
-            "What-if inference based only on pre-event attributes (no result leakage). Global dashboard filters above do not override this tab.",
+            "Estimate the chance to win a medal from pre-competition athlete details.",
         )
     )
     gr.HTML(_model_info_html(metadata))
@@ -201,7 +203,7 @@ def build_ml_tab(data: dict[str, pd.DataFrame]) -> None:
 
         with gr.Column(scale=2, min_width=420):
             result_html = gr.HTML(
-                '<div class="profile-empty">Adjust the athlete profile on the left and click <b>Predict Medal Probability</b> to see the score, confidence, and feature explanation.</div>'
+                '<div class="profile-empty">Set the athlete details on the left and click <b>Predict Medal Probability</b> to see the score and explanation.</div>'
             )
             explain_plot = gr.Plot(empty_figure("Run a prediction to see feature impacts.", height=360), show_label=False)
 

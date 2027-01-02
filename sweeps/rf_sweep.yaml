@@ -1,0 +1,19 @@
+program: scripts/sweep_agent.py
+method: bayes
+metric:
+  name: cv/roc_auc
+  goal: maximize
+parameters:
+  n_estimators:
+    values: [200, 300, 400]
+  max_depth:
+    values: [8, 12, 16, 20]
+  min_samples_leaf:
+    values: [1, 2, 3, 5]
+  max_features:
+    values: ["sqrt", 0.35, 0.5]
+  class_weight:
+    values: ["balanced"]
+early_terminate:
+  type: hyperband
+  min_iter: 1

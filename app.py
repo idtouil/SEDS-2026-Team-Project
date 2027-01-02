@@ -30,7 +30,6 @@ from src.ui.theme import (
     FOOTER_HTML,
     HEADER_HTML,
     build_theme,
-    section_header_html,
 )
 
 
@@ -43,7 +42,7 @@ def unmapped_note(medals) -> str:
         f"{html.escape(str(r.country_long))} ({html.escape(str(r.country_code))})"
         for r in unmapped.itertuples(index=False)
     )
-    return f'<div class="note-box note-subtle">Not drawn on the world map (no ISO-3 geometry): {names}.</div>'
+    return f'<div class="note-box note-subtle">Not on the map: {names}.</div>'
 
 
 def _filter_summary_html(countries, sports, medal_types) -> str:
@@ -56,7 +55,7 @@ def _filter_summary_html(countries, sports, medal_types) -> str:
     if medal_types is not None and len(medal_types) < len(MEDAL_TYPES):
         parts.append(f"{len(medal_types)}/{len(MEDAL_TYPES)} medal types")
     if not parts:
-        return '<span class="filter-hint">Showing full Paris 2024 dataset</span>'
+        return '<span class="filter-hint">Showing all Paris 2024 data</span>'
     return f'<span class="filter-hint"><b>Active:</b> {" · ".join(parts)}</span>'
 
 
@@ -134,20 +133,7 @@ def build_app() -> gr.Blocks:
             # TAB 1 — Overview & KPIs
             # ==============================================================
             with gr.Tab("Overview & KPIs"):
-                gr.HTML(
-                    section_header_html(
-                        "Key Indicators",
-                        "Headline counts dynamically updated by the global filters above. Team medals count once per country and event.",
-                    )
-                )
                 kpi_html = gr.HTML(overview.kpi_cards_html(overview.compute_kpis(data)))
-
-                gr.HTML(
-                    section_header_html(
-                        "Medal Breakdown & Top Standings",
-                        "Compare total gold, silver, and bronze distribution alongside the top 10 countries ranked by gold medals.",
-                    )
-                )
                 with gr.Row(equal_height=False):
                     with gr.Column(scale=1, min_width=320):
                         donut_plot = gr.Plot(overview.donut_figure(data["medals"]), show_label=False)
@@ -158,33 +144,14 @@ def build_app() -> gr.Blocks:
             # TAB 2 — Global & Continental Analysis
             # ==============================================================
             with gr.Tab("Global & Continental Analysis"):
-                gr.HTML(
-                    section_header_html(
-                        "World Medal Distribution",
-                        "Hover over any country to inspect its medal count; zoom or pan to focus on a region.",
-                    )
-                )
                 choropleth_plot = gr.Plot(geography.choropleth_figure(data["medals"]), show_label=False)
                 map_note = gr.HTML(unmapped_note(data["medals"]))
-
-                gr.HTML(
-                    section_header_html(
-                        "Continental Hierarchy & Breakdown",
-                        "Click segments in the sunburst chart to drill down from Continent → Country → Sport.",
-                    )
-                )
                 with gr.Row(equal_height=False):
                     with gr.Column(scale=1, min_width=360):
                         sunburst_plot = gr.Plot(geography.sunburst_figure(data["medals"]), show_label=False)
                     with gr.Column(scale=1, min_width=360):
                         continent_plot = gr.Plot(geography.continent_grouped_figure(data["medals"]), show_label=False)
 
-                gr.HTML(
-                    section_header_html(
-                        "Head-to-Head Country Comparison",
-                        "Select two countries to compare their medal counts across shared top sports.",
-                    )
-                )
                 with gr.Row():
                     compare_a = gr.Dropdown(
                         choices=medal_country_choices, value="FRA", label="Country A", filterable=True, scale=1, min_width=200
@@ -194,7 +161,7 @@ def build_app() -> gr.Blocks:
                     )
                 compare_plot = gr.Plot(geography.compare_countries_figure(data["medals"], "FRA", "USA"), show_label=False)
 
-                with gr.Accordion("Hierarchy Data Table (Continent → Country → Sport)", open=False):
+                with gr.Accordion("Medal hierarchy: Continent → Country → Sport", open=False):
                     hierarchy_df = gr.Dataframe(
                         value=geography.hierarchy_table(data["medals"]),
                         label="Medal hierarchy",
@@ -207,12 +174,6 @@ def build_app() -> gr.Blocks:
             # TAB 3 — Athlete Performance & Profile Cards
             # ==============================================================
             with gr.Tab("Athlete Performance & Profiles"):
-                gr.HTML(
-                    section_header_html(
-                        "Athlete Profile Card",
-                        "Search by name, NOC code, or athlete ID. Unrecorded measurements are shown transparently without imputation.",
-                    )
-                )
                 athlete_dd = gr.Dropdown(
                     choices=athletes_analytics.athlete_choices(data["athletes"]),
                     value=default_athlete_id,
@@ -226,12 +187,6 @@ def build_app() -> gr.Blocks:
                     )
                 )
 
-                gr.HTML(
-                    section_header_html(
-                        "Age & Gender Demographics",
-                        "Age at the Games opening ceremony (26 July 2024) and gender representation across sports.",
-                    )
-                )
                 with gr.Row(equal_height=False):
                     with gr.Column(scale=1, min_width=340):
                         age_plot = gr.Plot(athletes_analytics.age_distribution_figure(data["athletes"]), show_label=False)
@@ -243,12 +198,6 @@ def build_app() -> gr.Blocks:
             # TAB 4 — Competition Arena & Schedule
             # ==============================================================
             with gr.Tab("Competition Arena & Schedule"):
-                gr.HTML(
-                    section_header_html(
-                        "Event Timeline (Gantt)",
-                        "Select a discipline to inspect event windows across the Games. Only the Sport global filter applies to schedules.",
-                    )
-                )
                 with gr.Row(elem_classes="filter-bar"):
                     timeline_dd = gr.Dropdown(
                         choices=discipline_choices,
@@ -266,28 +215,14 @@ def build_app() -> gr.Blocks:
                     )
                 gantt_plot = gr.Plot(schedule_analytics.gantt_figure(data["schedules"], default_discipline), show_label=False)
                 gr.HTML(
-                    '<div class="note-box note-subtle">Country and medal-type filters do not apply to the competition schedule or venue map.</div>'
-                )
-
-                gr.HTML(
-                    section_header_html(
-                        "Competition Venues Map",
-                        "Marker size indicates total sessions hosted; colour indicates distinct events.",
-                    )
+                    '<div class="note-box note-subtle">Country and medal-type filters do not apply to the schedule.</div>'
                 )
                 venue_plot = gr.Plot(schedule_analytics.venue_map_figure(data["schedules"], data["venues"]), show_label=False)
                 venue_note = gr.HTML(schedule_analytics.venue_note(data["schedules"], data["venues"]))
-
-                gr.HTML(
-                    section_header_html(
-                        "Session-Level Event Details",
-                        "Pick an event to view every scheduled phase, local Paris time, and venue.",
-                    )
-                )
                 event_dd = gr.Dropdown(
                     choices=event_choice_list,
                     value=default_event,
-                    label="Event",
+                    label="Event details",
                     filterable=True,
                 )
                 detail_df = gr.Dataframe(
