@@ -1,17 +1,17 @@
-"""Paris 2024 Olympic Games — Analytical & Exploration Dashboard (Part A).
+"""Paris 2024 Olympic Games — Analytical & ML Dashboard (Parts A & B).
 
 Run with:
     python app.py
 Then open http://127.0.0.1:7860
 
-The module only contains the Gradio interface. Data cleaning lives in
-``src/data`` and analytical logic in ``src/analytics``. A future Part B
-(machine-learning) tab can be added inside ``build_app`` without touching
-the analytical code.
+Theme, CSS, and reusable layout fragments live in ``src/ui/theme.py``.
+Data cleaning lives in ``src/data``, analytical logic in ``src/analytics``,
+and the machine-learning pipeline + W&B monitoring in ``src/ml``.
 """
 from __future__ import annotations
 
 import html
+import os
 
 import gradio as gr
 
@@ -25,77 +25,13 @@ from src.data.preprocessing import (
     get_data,
 )
 from src.ml.ui import build_ml_tab
-
-CSS = """
-.gradio-container { max-width: 1440px !important; margin: 0 auto !important; }
-.hero {
-  background: linear-gradient(120deg, #0B1F3A 0%, #103A6B 55%, #0057B8 100%);
-  color: #ffffff; border-radius: 16px; padding: 22px 28px; margin-bottom: 12px;
-}
-.hero-kicker { letter-spacing: .16em; text-transform: uppercase; font-size: 12px; color: #FFB81C; font-weight: 700; }
-.hero h1 { margin: 6px 0 4px; font-size: 28px; font-weight: 800; }
-.hero p { margin: 0; opacity: .88; font-size: 14px; max-width: 900px; line-height: 1.5; }
-.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 8px 0 12px; }
-.kpi-card {
-  background: #ffffff; border: 1px solid #E5E7EB; border-left: 5px solid #0057B8;
-  border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(11,31,58,.06);
-}
-.kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #6B7280; font-weight: 700; }
-.kpi-value { font-size: 30px; font-weight: 800; color: #0B1F3A; line-height: 1.15; margin: 2px 0; }
-.kpi-sub { font-size: 11.5px; color: #6B7280; line-height: 1.35; }
-.kpi-blue { border-left-color: #0057B8; }
-.kpi-green { border-left-color: #00A651; }
-.kpi-purple { border-left-color: #7B4FA0; }
-.kpi-gold { border-left-color: #FFB81C; }
-.kpi-red { border-left-color: #EE334E; }
-.note-box {
-  font-size: 12.5px; color: #4B5563; background: #F8FAFC; border: 1px solid #E5E7EB;
-  border-radius: 10px; padding: 10px 12px; line-height: 1.55;
-}
-.note-box b, .note-box strong { color: #1F2937; }
-.footnote b { color: #374151; }
-.profile-card {
-  display: flex; gap: 22px; background: #ffffff; border: 1px solid #E5E7EB;
-  border-radius: 16px; padding: 20px 22px; box-shadow: 0 2px 6px rgba(11,31,58,.06);
-}
-.pf-left { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 130px; }
-.pf-avatar {
-  width: 96px; height: 96px; border-radius: 50%;
-  background: linear-gradient(135deg, #0057B8, #0B1F3A); color: #ffffff;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 32px; font-weight: 800; letter-spacing: .04em;
-}
-.pf-photo-note { font-size: 11px; color: #6B7280; text-align: center; max-width: 132px; line-height: 1.35; }
-.pf-right { flex: 1; min-width: 0; }
-.pf-name { font-size: 24px; font-weight: 800; color: #0B1F3A; line-height: 1.2; }
-.pf-meta { color: #4B5563; font-size: 14px; margin: 6px 0 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.noc-badge { background: #0B1F3A; color: #ffffff; font-weight: 700; padding: 2px 8px; border-radius: 6px; font-size: 12px; letter-spacing: .05em; }
-.pf-dot { color: #CBD5E1; }
-.pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 20px; }
-.pf-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #6B7280; font-weight: 700; margin-bottom: 2px; }
-.pf-value { font-size: 14px; color: #111827; line-height: 1.45; }
-.pf-missing { color: #9CA3AF; font-style: italic; }
-.pf-section { margin-top: 12px; }
-.pf-medals { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.medal-chip { border: 1px solid #CBD5E1; border-left-width: 4px; border-radius: 8px; padding: 3px 8px; font-size: 12px; background: #F9FAFB; color: #1F2937; }
-.profile-empty { color: #6B7280; font-size: 14px; padding: 18px; border: 1px dashed #CBD5E1; border-radius: 12px; background: #F9FAFB; }
-.footnote { font-size: 12px; color: #6B7280; line-height: 1.55; margin-top: 4px; }
-"""
-
-HEADER_HTML = """
-<div class="hero">
-  <div class="hero-kicker">Paris 2024 · Olympic Summer Games</div>
-  <h1>Olympic Analytics Dashboard</h1>
-  <p>Explore athletes, medals, countries and the competition schedule.</p>
-</div>
-"""
-
-FOOTER_HTML = """
-<div class="footnote">
-  <b>Data:</b> Paris 2024 Olympic Summer Games dataset (Kaggle, piterfm) · CC-BY-NC-SA-4.0.
-  Venue locations: OpenStreetMap contributors.
-</div>
-"""
+from src.ui.theme import (
+    CSS,
+    FOOTER_HTML,
+    HEADER_HTML,
+    build_theme,
+    section_header_html,
+)
 
 
 def unmapped_note(medals) -> str:
@@ -107,7 +43,21 @@ def unmapped_note(medals) -> str:
         f"{html.escape(str(r.country_long))} ({html.escape(str(r.country_code))})"
         for r in unmapped.itertuples(index=False)
     )
-    return f'<div class="note-box">Not on the map: {names}.</div>'
+    return f'<div class="note-box note-subtle">Not drawn on the world map (no ISO-3 geometry): {names}.</div>'
+
+
+def _filter_summary_html(countries, sports, medal_types) -> str:
+    """Compact status line showing active global filters."""
+    parts = []
+    if countries:
+        parts.append(f"{len(countries)} countr{'y' if len(countries) == 1 else 'ies'}")
+    if sports:
+        parts.append(f"{len(sports)} sport{'s' if len(sports) > 1 else ''}")
+    if medal_types is not None and len(medal_types) < len(MEDAL_TYPES):
+        parts.append(f"{len(medal_types)}/{len(MEDAL_TYPES)} medal types")
+    if not parts:
+        return '<span class="filter-hint">Showing full Paris 2024 dataset</span>'
+    return f'<span class="filter-hint"><b>Active:</b> {" · ".join(parts)}</span>'
 
 
 def build_app() -> gr.Blocks:
@@ -130,45 +80,53 @@ def build_app() -> gr.Blocks:
     default_discipline = "Athletics" if "Athletics" in discipline_choices else discipline_choices[0]
     event_choice_list = schedule_analytics.event_choices(data["schedules"])
     default_event = event_choice_list[0][1] if event_choice_list else None
+    default_athlete_id = data["athletes"].sort_values("name")["athlete_id"].iloc[0]
 
-    theme = gr.themes.Soft(
-        primary_hue=gr.themes.colors.blue,
-        neutral_hue=gr.themes.colors.slate,
-        font=["Inter", "Segoe UI", "Helvetica", "Arial", "sans-serif"],
-    )
+    theme = build_theme()
 
-    with gr.Blocks(title="Paris 2024 — Olympic Analytics Dashboard", theme=theme, css=CSS) as demo:
+    with gr.Blocks(title="Paris 2024 — Olympic Analytics & ML Dashboard", theme=theme, css=CSS) as demo:
         gr.HTML(HEADER_HTML)
 
         # ------------------------------------------------------------------
-        # Global filters
+        # Persistent global filters (shared across analytical tabs)
         # ------------------------------------------------------------------
-        with gr.Row(elem_classes="filter-bar"):
-            noc_filter = gr.Dropdown(
-                choices=noc_choices,
-                value=[],
-                multiselect=True,
-                label="Country / NOC",
-                info="Empty = all countries",
-                filterable=True,
-                scale=4,
-            )
-            sport_filter = gr.Dropdown(
-                choices=sport_choices,
-                value=[],
-                multiselect=True,
-                label="Sport (discipline)",
-                info="Empty = all sports",
-                filterable=True,
-                scale=4,
-            )
-            medal_filter = gr.CheckboxGroup(
-                choices=MEDAL_TYPES,
-                value=MEDAL_TYPES,
-                label="Medal type",
-                scale=3,
-            )
-            reset_btn = gr.Button("Clear filters", variant="secondary", scale=1)
+        with gr.Group(elem_classes="filter-shell"):
+            with gr.Row():
+                gr.HTML(
+                    '<div class="filter-header">'
+                    '<span class="filter-title">Global Filters</span>'
+                    "</div>"
+                )
+                filter_status = gr.HTML(_filter_summary_html([], [], MEDAL_TYPES))
+            with gr.Row(elem_classes="filter-bar"):
+                noc_filter = gr.Dropdown(
+                    choices=noc_choices,
+                    value=[],
+                    multiselect=True,
+                    label="Country / NOC",
+                    info="Leave empty for all countries",
+                    filterable=True,
+                    scale=4,
+                    min_width=220,
+                )
+                sport_filter = gr.Dropdown(
+                    choices=sport_choices,
+                    value=[],
+                    multiselect=True,
+                    label="Sport (discipline)",
+                    info="Leave empty for all sports",
+                    filterable=True,
+                    scale=4,
+                    min_width=220,
+                )
+                medal_filter = gr.CheckboxGroup(
+                    choices=MEDAL_TYPES,
+                    value=MEDAL_TYPES,
+                    label="Medal type",
+                    scale=3,
+                    min_width=200,
+                )
+                reset_btn = gr.Button("Clear filters", variant="secondary", scale=1, min_width=130)
         filters = [noc_filter, sport_filter, medal_filter]
 
         with gr.Tabs():
@@ -176,86 +134,160 @@ def build_app() -> gr.Blocks:
             # TAB 1 — Overview & KPIs
             # ==============================================================
             with gr.Tab("Overview & KPIs"):
+                gr.HTML(
+                    section_header_html(
+                        "Key Indicators",
+                        "Headline counts dynamically updated by the global filters above. Team medals count once per country and event.",
+                    )
+                )
                 kpi_html = gr.HTML(overview.kpi_cards_html(overview.compute_kpis(data)))
-                with gr.Row():
-                    donut_plot = gr.Plot(overview.donut_figure(data["medals"]), show_label=False)
-                    top10_plot = gr.Plot(overview.top_standings_figure(data["medals"]), show_label=False)
+
+                gr.HTML(
+                    section_header_html(
+                        "Medal Breakdown & Top Standings",
+                        "Compare total gold, silver, and bronze distribution alongside the top 10 countries ranked by gold medals.",
+                    )
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=1, min_width=320):
+                        donut_plot = gr.Plot(overview.donut_figure(data["medals"]), show_label=False)
+                    with gr.Column(scale=2, min_width=420):
+                        top10_plot = gr.Plot(overview.top_standings_figure(data["medals"]), show_label=False)
 
             # ==============================================================
             # TAB 2 — Global & Continental Analysis
             # ==============================================================
             with gr.Tab("Global & Continental Analysis"):
+                gr.HTML(
+                    section_header_html(
+                        "World Medal Distribution",
+                        "Hover over any country to inspect its medal count; zoom or pan to focus on a region.",
+                    )
+                )
                 choropleth_plot = gr.Plot(geography.choropleth_figure(data["medals"]), show_label=False)
                 map_note = gr.HTML(unmapped_note(data["medals"]))
-                with gr.Row():
-                    sunburst_plot = gr.Plot(geography.sunburst_figure(data["medals"]), show_label=False)
-                    continent_plot = gr.Plot(geography.continent_grouped_figure(data["medals"]), show_label=False)
+
+                gr.HTML(
+                    section_header_html(
+                        "Continental Hierarchy & Breakdown",
+                        "Click segments in the sunburst chart to drill down from Continent → Country → Sport.",
+                    )
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=1, min_width=360):
+                        sunburst_plot = gr.Plot(geography.sunburst_figure(data["medals"]), show_label=False)
+                    with gr.Column(scale=1, min_width=360):
+                        continent_plot = gr.Plot(geography.continent_grouped_figure(data["medals"]), show_label=False)
+
+                gr.HTML(
+                    section_header_html(
+                        "Head-to-Head Country Comparison",
+                        "Select two countries to compare their medal counts across shared top sports.",
+                    )
+                )
                 with gr.Row():
                     compare_a = gr.Dropdown(
-                        choices=medal_country_choices, value="FRA", label="Compare country A", filterable=True, scale=1
+                        choices=medal_country_choices, value="FRA", label="Country A", filterable=True, scale=1, min_width=200
                     )
                     compare_b = gr.Dropdown(
-                        choices=medal_country_choices, value="USA", label="Compare country B", filterable=True, scale=1
+                        choices=medal_country_choices, value="USA", label="Country B", filterable=True, scale=1, min_width=200
                     )
                 compare_plot = gr.Plot(geography.compare_countries_figure(data["medals"], "FRA", "USA"), show_label=False)
-                hierarchy_df = gr.Dataframe(
-                    value=geography.hierarchy_table(data["medals"]),
-                    label="Medal hierarchy: Continent → Country → Sport",
-                    interactive=False,
-                    wrap=True,
-                    max_height=340,
-                )
+
+                with gr.Accordion("Hierarchy Data Table (Continent → Country → Sport)", open=False):
+                    hierarchy_df = gr.Dataframe(
+                        value=geography.hierarchy_table(data["medals"]),
+                        label="Medal hierarchy",
+                        interactive=False,
+                        wrap=True,
+                        max_height=340,
+                    )
 
             # ==============================================================
             # TAB 3 — Athlete Performance & Profile Cards
             # ==============================================================
             with gr.Tab("Athlete Performance & Profiles"):
+                gr.HTML(
+                    section_header_html(
+                        "Athlete Profile Card",
+                        "Search by name, NOC code, or athlete ID. Unrecorded measurements are shown transparently without imputation.",
+                    )
+                )
                 athlete_dd = gr.Dropdown(
                     choices=athletes_analytics.athlete_choices(data["athletes"]),
-                    value=data["athletes"].sort_values("name")["athlete_id"].iloc[0],
+                    value=default_athlete_id,
                     label="Search athlete (name, country or ID)",
                     filterable=True,
                     interactive=True,
                 )
                 profile_html = gr.HTML(
                     athletes_analytics.profile_card_html(
-                        athletes_analytics.athlete_profile(
-                            data, data["athletes"].sort_values("name")["athlete_id"].iloc[0]
-                        )
+                        athletes_analytics.athlete_profile(data, default_athlete_id)
                     )
                 )
-                with gr.Row():
-                    age_plot = gr.Plot(athletes_analytics.age_distribution_figure(data["athletes"]), show_label=False)
-                    gender_plot = gr.Plot(athletes_analytics.gender_distribution_figure(data["athletes"]), show_label=False)
+
+                gr.HTML(
+                    section_header_html(
+                        "Age & Gender Demographics",
+                        "Age at the Games opening ceremony (26 July 2024) and gender representation across sports.",
+                    )
+                )
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=1, min_width=340):
+                        age_plot = gr.Plot(athletes_analytics.age_distribution_figure(data["athletes"]), show_label=False)
+                    with gr.Column(scale=1, min_width=320):
+                        gender_plot = gr.Plot(athletes_analytics.gender_distribution_figure(data["athletes"]), show_label=False)
                 gender_sport_plot = gr.Plot(athletes_analytics.gender_by_sport_figure(data["athletes"]), show_label=False)
 
             # ==============================================================
             # TAB 4 — Competition Arena & Schedule
             # ==============================================================
             with gr.Tab("Competition Arena & Schedule"):
-                with gr.Row():
+                gr.HTML(
+                    section_header_html(
+                        "Event Timeline (Gantt)",
+                        "Select a discipline to inspect event windows across the Games. Only the Sport global filter applies to schedules.",
+                    )
+                )
+                with gr.Row(elem_classes="filter-bar"):
                     timeline_dd = gr.Dropdown(
                         choices=discipline_choices,
                         value=default_discipline,
                         label="Discipline",
                         filterable=True,
-                        scale=1,
+                        scale=2,
+                        min_width=240,
                     )
                     tahiti_cb = gr.Checkbox(
                         value=False,
-                        label="Show Teahupo'o (Tahiti) on the map",
+                        label="Show Teahupo'o (Tahiti) on the venue map",
                         scale=1,
+                        min_width=220,
                     )
                 gantt_plot = gr.Plot(schedule_analytics.gantt_figure(data["schedules"], default_discipline), show_label=False)
                 gr.HTML(
-                    '<div class="note-box">Country and medal-type filters do not apply to the schedule.</div>'
+                    '<div class="note-box note-subtle">Country and medal-type filters do not apply to the competition schedule or venue map.</div>'
+                )
+
+                gr.HTML(
+                    section_header_html(
+                        "Competition Venues Map",
+                        "Marker size indicates total sessions hosted; colour indicates distinct events.",
+                    )
                 )
                 venue_plot = gr.Plot(schedule_analytics.venue_map_figure(data["schedules"], data["venues"]), show_label=False)
                 venue_note = gr.HTML(schedule_analytics.venue_note(data["schedules"], data["venues"]))
+
+                gr.HTML(
+                    section_header_html(
+                        "Session-Level Event Details",
+                        "Pick an event to view every scheduled phase, local Paris time, and venue.",
+                    )
+                )
                 event_dd = gr.Dropdown(
                     choices=event_choice_list,
                     value=default_event,
-                    label="Event details",
+                    label="Event",
                     filterable=True,
                 )
                 detail_df = gr.Dataframe(
@@ -275,12 +307,13 @@ def build_app() -> gr.Blocks:
         gr.HTML(FOOTER_HTML)
 
         # ------------------------------------------------------------------
-        # Callbacks
+        # Callbacks (unchanged business logic & filter semantics)
         # ------------------------------------------------------------------
         def update_overview(countries, sports, medal_types):
             medals = filter_medals(data["medals"], countries, sports, medal_types)
             kpis = overview.compute_kpis(data, countries, sports, medal_types)
             return (
+                _filter_summary_html(countries, sports, medal_types),
                 overview.kpi_cards_html(kpis),
                 overview.donut_figure(medals),
                 overview.top_standings_figure(medals),
@@ -310,7 +343,7 @@ def build_app() -> gr.Blocks:
             gender = athletes_analytics.gender_distribution_figure(athletes)
             gender_sport = athletes_analytics.gender_by_sport_figure(athletes)
             if not choices:
-                empty_profile = '<div class="profile-empty">No athletes match the current filters.</div>'
+                empty_profile = '<div class="profile-empty">No athletes match the current filters. Try clearing or broadening Country / Sport.</div>'
                 return gr.update(choices=[], value=None), empty_profile, ages, gender, gender_sport
             selected = choices[0][1]
             profile = athletes_analytics.athlete_profile(data, selected)
@@ -365,26 +398,19 @@ def build_app() -> gr.Blocks:
         def clear_filters():
             return gr.update(value=[]), gr.update(value=[]), gr.update(value=MEDAL_TYPES)
 
-        # Filter events -> every tab
-        noc_filter.change(update_overview, filters, [kpi_html, donut_plot, top10_plot])
-        sport_filter.change(update_overview, filters, [kpi_html, donut_plot, top10_plot])
-        medal_filter.change(update_overview, filters, [kpi_html, donut_plot, top10_plot])
+        # Filter events -> every analytical tab
+        overview_outputs = [filter_status, kpi_html, donut_plot, top10_plot]
+        noc_filter.change(update_overview, filters, overview_outputs)
+        sport_filter.change(update_overview, filters, overview_outputs)
+        medal_filter.change(update_overview, filters, overview_outputs)
 
         geography_inputs = filters + [compare_a, compare_b]
         geography_outputs = [choropleth_plot, map_note, sunburst_plot, continent_plot, compare_plot, hierarchy_df]
         noc_filter.change(update_geography, geography_inputs, geography_outputs)
         sport_filter.change(update_geography, geography_inputs, geography_outputs)
         medal_filter.change(update_geography, geography_inputs, geography_outputs)
-        compare_a.change(
-            update_compare,
-            filters + [compare_a, compare_b],
-            compare_plot,
-        )
-        compare_b.change(
-            update_compare,
-            filters + [compare_a, compare_b],
-            compare_plot,
-        )
+        compare_a.change(update_compare, geography_inputs, compare_plot)
+        compare_b.change(update_compare, geography_inputs, compare_plot)
 
         athlete_outputs = [athlete_dd, profile_html, age_plot, gender_plot, gender_sport_plot]
         for ctrl in filters[:2]:
@@ -405,8 +431,6 @@ def build_app() -> gr.Blocks:
 
 
 if __name__ == "__main__":
-    import os
-
     server_name = os.getenv("GRADIO_SERVER_NAME", "127.0.0.1")
     server_port = int(os.getenv("PORT", os.getenv("GRADIO_SERVER_PORT", "7860")))
     share = os.getenv("GRADIO_SHARE", "false").lower() in {"1", "true", "yes"}

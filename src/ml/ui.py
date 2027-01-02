@@ -1,4 +1,8 @@
-"""Gradio UI builder for the Part B 'ML / AI' tab."""
+"""Gradio UI builder for the Part B 'ML / AI' tab.
+
+Only presentation lives here. Inference, explainability, and W&B monitoring
+logic remain in ``src.ml.predict`` and ``src.ml.monitoring``.
+"""
 from __future__ import annotations
 
 import html
@@ -18,41 +22,59 @@ from src.ml.predict import (
     model_comparison_dataframe,
     predict_athlete,
 )
+from src.ui.theme import section_header_html
 from src.utils.helpers import empty_figure
 
 
 def _prediction_card_html(result: dict) -> str:
-    prob_pct = result["probability"] * 100.0
-    thr_pct = result["threshold"] * 100.0
+    """Prominent prediction hero card with visual probability bar & threshold marker."""
+    prob_pct = max(0.0, min(100.0, result["probability"] * 100.0))
+    thr_pct = max(0.0, min(100.0, result["threshold"] * 100.0))
     is_pos = result["predicted_label"] == 1
-    accent = "#00A651" if is_pos else "#0057B8"
-    badge_bg = "#DCFCE7" if is_pos else "#E0F2FE"
-    badge_fg = "#166534" if is_pos else "#075985"
+
+    # Colorblind-safe semantic pair using CSS classes so both Light and Dark modes match cleanly
+    bar_color = "#0D9488" if is_pos else "#2563EB"
+    badge_cls = "pred-badge pred-badge-pos" if is_pos else "pred-badge pred-badge-neg"
+
     return f"""
-    <div class="kpi-row">
-      <div class="kpi-card" style="border-left-color:{accent};">
-        <div class="kpi-label">Predicted Medal Probability</div>
-        <div class="kpi-value">{prob_pct:.1f}%</div>
-        <div class="kpi-sub">Decision threshold: {thr_pct:.1f}%</div>
-      </div>
-      <div class="kpi-card" style="border-left-color:{accent};">
-        <div class="kpi-label">Prediction</div>
-        <div style="margin-top:6px;">
-          <span style="background:{badge_bg};color:{badge_fg};padding:5px 10px;border-radius:8px;font-weight:700;font-size:15px;">
-            {html.escape(result['decision'])}
-          </span>
+    <div class="pred-card">
+      <div class="pred-top">
+        <div>
+          <div class="pf-label">Estimated Medal Probability</div>
+          <div class="pred-prob">{prob_pct:.1f}%</div>
         </div>
-        <div class="kpi-sub" style="margin-top:8px;">Model: {html.escape(result['model_name'])}</div>
+        <div class="{badge_cls}">
+          {html.escape(result['decision'])}
+        </div>
       </div>
-      <div class="kpi-card kpi-gold">
-        <div class="kpi-label">Confidence</div>
-        <div class="kpi-value">{html.escape(result['confidence_band'])}</div>
-        <div class="kpi-sub">Distance from decision threshold</div>
+      <div class="pred-bar-wrap">
+        <div class="pred-bar-track" title="Probability {prob_pct:.1f}% vs decision threshold {thr_pct:.1f}%">
+          <div class="pred-bar-fill" style="width:{prob_pct:.1f}%;background:{bar_color};"></div>
+          <div class="pred-bar-marker" style="left:calc({thr_pct:.1f}% - 1px);" title="Decision threshold ({thr_pct:.1f}%)"></div>
+        </div>
+        <div class="pred-bar-labels">
+          <span>0%</span>
+          <span>Decision threshold: <b>{thr_pct:.1f}%</b></span>
+          <span>100%</span>
+        </div>
       </div>
-      <div class="kpi-card kpi-purple">
-        <div class="kpi-label">Inference Latency</div>
-        <div class="kpi-value">{result['latency_ms']:.1f} ms</div>
-        <div class="kpi-sub">Single-athlete real-time scoring</div>
+      <div class="pred-meta-grid">
+        <div>
+          <div class="pf-label">Confidence</div>
+          <div class="pf-value"><b>{html.escape(result['confidence_band'])}</b></div>
+        </div>
+        <div>
+          <div class="pf-label">Inference Latency</div>
+          <div class="pf-value"><b>{result['latency_ms']:.1f} ms</b></div>
+        </div>
+        <div>
+          <div class="pf-label">Active Model</div>
+          <div class="pf-value">{html.escape(result['model_name'])}</div>
+        </div>
+        <div>
+          <div class="pf-label">Model Family</div>
+          <div class="pf-value">{html.escape(result['model_family'])}</div>
+        </div>
       </div>
     </div>
     """
@@ -61,12 +83,12 @@ def _prediction_card_html(result: dict) -> str:
 def _monitoring_summary_html(summary: dict) -> str:
     return f"""
     <div class="note-box">
-      <b>Live Monitoring &amp; W&amp;B Status:</b> {html.escape(summary['wandb_status'])}<br/>
+      <b>W&amp;B Status:</b> {html.escape(summary['wandb_status'])}<br/>
       <b>Logged predictions:</b> {summary['total_predictions']} &nbsp;·&nbsp;
       <b>Avg probability:</b> {summary['avg_probability']*100:.1f}% &nbsp;·&nbsp;
       <b>Avg latency:</b> {summary['avg_latency_ms']:.1f} ms &nbsp;·&nbsp;
       <b>Positive rate:</b> {summary['positive_rate']*100:.1f}% &nbsp;·&nbsp;
-      <b>User feedback entries:</b> {summary['feedback_count']}
+      <b>Feedback entries:</b> {summary['feedback_count']}
     </div>
     """
 
@@ -74,19 +96,30 @@ def _monitoring_summary_html(summary: dict) -> str:
 def _model_info_html(metadata: dict) -> str:
     tm = metadata.get("test_metrics", {})
     cvm = metadata.get("cv_metrics", {})
-    return f"""
-    <div class="note-box">
-      <b>Active Model:</b> {html.escape(str(metadata.get('model_name')))}
-      ({html.escape(str(metadata.get('model_family')))}) &nbsp;·&nbsp;
-      <b>Hold-out Test ROC-AUC:</b> {tm.get('roc_auc', 0):.4f} &nbsp;·&nbsp;
-      <b>Test PR-AUC:</b> {tm.get('pr_auc', 0):.4f} &nbsp;·&nbsp;
-      <b>Test F1:</b> {tm.get('f1', 0):.4f} &nbsp;·&nbsp;
-      <b>CV ROC-AUC:</b> {cvm.get('roc_auc', 0):.4f}<br/>
-      <b>Training set:</b> {metadata.get('train_rows', 0):,} athletes
-      (positive rate: {metadata.get('positive_rate', 0)*100:.1f}%) &nbsp;·&nbsp;
-      <b>W&amp;B training mode:</b> {html.escape(str(metadata.get('wandb_mode', 'offline')))}
-    </div>
-    """
+    return (
+        '<div class="kpi-row">'
+        '<div class="kpi-card kpi-blue">'
+        '<div class="kpi-label">Active Model</div>'
+        f'<div class="kpi-value" style="font-size:18px;margin-top:8px;">{html.escape(str(metadata.get("model_name")))}</div>'
+        f'<div class="kpi-sub">{html.escape(str(metadata.get("model_family")))} · W&amp;B: {html.escape(str(metadata.get("wandb_mode", "offline")))}</div>'
+        "</div>"
+        '<div class="kpi-card kpi-green">'
+        '<div class="kpi-label">Test ROC-AUC</div>'
+        f'<div class="kpi-value">{tm.get("roc_auc", 0):.3f}</div>'
+        f'<div class="kpi-sub">5-fold CV: {cvm.get("roc_auc", 0):.3f}</div>'
+        "</div>"
+        '<div class="kpi-card kpi-gold">'
+        '<div class="kpi-label">Test PR-AUC</div>'
+        f'<div class="kpi-value">{tm.get("pr_auc", 0):.3f}</div>'
+        f'<div class="kpi-sub">Positive rate: {metadata.get("positive_rate", 0)*100:.1f}%</div>'
+        "</div>"
+        '<div class="kpi-card kpi-purple">'
+        '<div class="kpi-label">Test F1-Score</div>'
+        f'<div class="kpi-value">{tm.get("f1", 0):.3f}</div>'
+        f'<div class="kpi-sub">Trained on {metadata.get("train_rows", 0):,} athletes</div>'
+        "</div>"
+        "</div>"
+    )
 
 
 def build_ml_tab(data: dict[str, pd.DataFrame]) -> None:
@@ -122,57 +155,73 @@ def build_ml_tab(data: dict[str, pd.DataFrame]) -> None:
     default_cs_size = int(country_sport_map.get(f"{default_noc}||{default_sport}", 5))
 
     gr.HTML(
-        '<div class="note-box">'
-        "<b>What-If Athlete Medal Predictor (Part B):</b> Estimate an athlete's probability of winning "
-        "a medal at Paris 2024 using pre-event attributes only (no medal/result leakage). "
-        "Global dashboard filters above do not override this tab."
-        "</div>"
+        section_header_html(
+            "Medal Probability Predictor (ML / AI)",
+            "What-if inference based only on pre-event attributes (no result leakage). Global dashboard filters above do not override this tab.",
+        )
     )
     gr.HTML(_model_info_html(metadata))
 
     latest_pred_id = gr.State(value=None)
 
-    with gr.Row():
-        with gr.Column(scale=1):
-            gr.Markdown("### Athlete & Delegation Inputs")
-            noc_input = gr.Dropdown(choices=noc_choices, value=default_noc, label="Country / NOC (auto-fills context)", filterable=True)
-            sport_input = gr.Dropdown(choices=sport_choices, value=default_sport, label="Primary sport", filterable=True)
+    with gr.Row(equal_height=False):
+        with gr.Column(scale=1, min_width=320, elem_classes="panel-card"):
+            gr.HTML('<div class="section-title" style="margin-bottom:8px;">Athlete &amp; Delegation Inputs</div>')
+            noc_input = gr.Dropdown(
+                choices=noc_choices,
+                value=default_noc,
+                label="Country / NOC",
+                info="Auto-fills continent & delegation context",
+                filterable=True,
+            )
+            sport_input = gr.Dropdown(
+                choices=sport_choices,
+                value=default_sport,
+                label="Primary sport",
+                filterable=True,
+            )
             gender_input = gr.Radio(choices=gender_choices, value=gender_choices[0], label="Gender")
-            age_input = gr.Slider(minimum=12, maximum=68, step=0.5, value=25.0, label="Age at Games start")
+            age_input = gr.Slider(minimum=12, maximum=68, step=0.5, value=25.0, label="Age at Games start (years)")
             with gr.Row():
-                height_known_cb = gr.Checkbox(value=False, label="Height recorded?")
+                height_known_cb = gr.Checkbox(value=False, label="Height recorded")
                 height_input = gr.Slider(minimum=135, maximum=225, step=1, value=180, label="Height (cm)")
             with gr.Row():
-                n_disc_input = gr.Slider(minimum=1, maximum=4, step=1, value=1, label="Disciplines entered")
-                n_events_input = gr.Slider(minimum=1, maximum=8, step=1, value=2, label="Events entered")
+                n_disc_input = gr.Slider(minimum=1, maximum=4, step=1, value=1, label="Disciplines")
+                n_events_input = gr.Slider(minimum=1, maximum=8, step=1, value=2, label="Events")
             with gr.Row():
-                delegation_input = gr.Number(value=default_delegation, precision=0, minimum=1, maximum=700, label="Country delegation size")
-                cs_size_input = gr.Number(value=default_cs_size, precision=0, minimum=1, maximum=150, label="Country athletes in sport")
+                delegation_input = gr.Number(
+                    value=default_delegation, precision=0, minimum=1, maximum=700, label="Delegation size"
+                )
+                cs_size_input = gr.Number(
+                    value=default_cs_size, precision=0, minimum=1, maximum=150, label="Athletes in sport"
+                )
             continent_input = gr.Dropdown(choices=continent_choices, value=default_continent, label="Continent")
             has_coach_cb = gr.Checkbox(value=True, label="Coach listed")
-            predict_btn = gr.Button("Predict Medal Probability", variant="primary")
+            predict_btn = gr.Button("Predict Medal Probability", variant="primary", size="lg")
 
-        with gr.Column(scale=2):
+        with gr.Column(scale=2, min_width=420):
             result_html = gr.HTML(
-                '<div class="profile-empty">Adjust the athlete profile and click <b>Predict Medal Probability</b>.</div>'
+                '<div class="profile-empty">Adjust the athlete profile on the left and click <b>Predict Medal Probability</b> to see the score, confidence, and feature explanation.</div>'
             )
             explain_plot = gr.Plot(empty_figure("Run a prediction to see feature impacts.", height=360), show_label=False)
 
-            with gr.Accordion("User Feedback & Live Monitoring", open=True):
+            with gr.Accordion("Live Monitoring & User Feedback (W&B)", open=True):
                 monitoring_html = gr.HTML(_monitoring_summary_html(get_monitoring_summary()))
-                with gr.Row():
+                with gr.Row(elem_classes="filter-bar"):
                     feedback_rating = gr.Radio(
                         choices=["Accurate / Helpful", "Needs Improvement", "Surprising"],
                         value="Accurate / Helpful",
-                        label="Feedback on this prediction",
+                        label="Rate this prediction",
                         scale=2,
+                        min_width=240,
                     )
                     feedback_comment = gr.Textbox(
-                        placeholder="Optional comment...",
+                        placeholder="Optional comment for monitoring...",
                         label="Notes",
                         scale=2,
+                        min_width=200,
                     )
-                    feedback_btn = gr.Button("Send Feedback", variant="secondary", scale=1)
+                    feedback_btn = gr.Button("Send Feedback", variant="secondary", scale=1, min_width=140)
                 feedback_status = gr.HTML("")
 
     with gr.Accordion("Model Comparison (5-Fold CV & Hold-Out Test)", open=False):
@@ -236,7 +285,7 @@ def build_ml_tab(data: dict[str, pd.DataFrame]) -> None:
         log_user_feedback(prediction_id=pred_id, rating=rating, comment=comment or "")
         return (
             _monitoring_summary_html(get_monitoring_summary()),
-            '<div class="note-box">Thanks — feedback logged to monitoring.</div>',
+            '<div class="note-box note-subtle">Thanks — feedback recorded in monitoring.</div>',
         )
 
     noc_input.change(autofill_context, [noc_input, sport_input], [continent_input, delegation_input, cs_size_input])
